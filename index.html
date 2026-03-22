@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduPath – Smart Career Guidance</title>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Lora:ital,wght@0,400;0,600;1,400&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #5a9e47;
+    --green-light: #d4edcc;
+    --green-pale: #eef7eb;
+    --green-mid: #8bc47a;
+    --blue: #1e5f8e;
+    --blue-light: #cfe4f5;
+    --white: #ffffff;
+    --gray: #6b7280;
+    --gray-light: #f4f9f2;
+    --text: #1a2e1a;
+    --card-shadow: 0 4px 24px rgba(90,158,71,0.12);
+    --radius: 18px;
+    --radius-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Lora', Georgia, serif;
+    background: var(--green-pale);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .bungee { font-family: 'Bungee', cursive; }
+
+  /* ── SCREENS ── */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    width: 100%; background: var(--white);
+    box-shadow: 0 2px 12px rgba(90,158,71,0.10);
+    padding: 14px 36px;
+    display: flex; align-items: center; gap: 16px;
+    position: sticky; top: 0; z-index: 100;
+  }
+  .topbar img { height: 48px; }
+  .topbar-title { font-family: 'Bungee', cursive; font-size: 1.5rem; color: var(--blue); letter-spacing: 1px; }
+  .topbar-title span { color: var(--green); }
+
+  /* ── HERO ── */
+  .hero {
+    width: 100%; text-align: center;
+    background: linear-gradient(135deg, var(--green-pale) 60%, var(--blue-light) 100%);
+    padding: 60px 24px 40px;
+  }
+  .hero h1 { font-size: clamp(2rem,5vw,3.5rem); color: var(--blue); line-height: 1.1; }
+  .hero h1 span { color: var(--green); }
+  .hero p { font-size: 1.15rem; color: var(--gray); margin-top: 14px; max-width: 500px; display: inline-block; font-style: italic; }
+  .hero-emoji { font-size: 3rem; display: block; margin-bottom: 10px; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--card-shadow);
+    padding: 36px 40px;
+    width: 100%; max-width: 480px;
+    margin: 30px auto;
+  }
+  .card h2 { font-size: 1.4rem; color: var(--blue); margin-bottom: 6px; }
+  .card .sub { font-size: 0.97rem; color: var(--gray); margin-bottom: 22px; }
+
+  /* ── INPUTS ── */
+  .field { margin-bottom: 18px; }
+  .field label { display: block; font-size: 0.88rem; font-family: 'Nunito', sans-serif; font-weight: 700; color: var(--blue); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .field input, .field select {
+    width: 100%; padding: 12px 16px;
+    border: 2px solid var(--green-light);
+    border-radius: var(--radius-sm);
+    font-family: 'Lora', serif; font-size: 0.98rem;
+    color: var(--text); background: var(--gray-light);
+    outline: none; transition: border 0.2s;
+  }
+  .field input:focus, .field select:focus { border-color: var(--green); background: var(--white); }
+
+  /* ── CAPTCHA ── */
+  .captcha-box {
+    border: 2px dashed var(--green-mid);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    display: flex; align-items: center; gap: 14px;
+    background: var(--green-pale); margin-bottom: 18px; cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .captcha-box:hover { border-color: var(--green); }
+  .captcha-check {
+    width: 26px; height: 26px;
+    border: 2.5px solid var(--green);
+    border-radius: 5px; display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem; color: var(--green); font-weight: 700;
+    transition: background 0.2s;
+  }
+  .captcha-check.checked { background: var(--green); color: white; }
+  .captcha-label { font-family: 'Nunito', sans-serif; font-size: 0.95rem; color: var(--gray); }
+  .captcha-icon { margin-left: auto; font-size: 1.4rem; }
+
+  /* ── BUTTONS ── */
+  .btn {
+    width: 100%; padding: 14px;
+    background: linear-gradient(135deg, var(--green) 0%, #4a8a3a 100%);
+    color: white; border: none; border-radius: var(--radius-sm);
+    font-family: 'Bungee', cursive; font-size: 1rem; letter-spacing: 1px;
+    cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+    box-shadow: 0 4px 14px rgba(90,158,71,0.3);
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(90,158,71,0.4); }
+  .btn:active { transform: translateY(0); }
+  .btn-outline {
+    background: transparent; color: var(--green);
+    border: 2px solid var(--green);
+    box-shadow: none;
+  }
+  .btn-outline:hover { background: var(--green-pale); }
+  .btn-blue {
+    background: linear-gradient(135deg, var(--blue) 0%, #144f7a 100%);
+    box-shadow: 0 4px 14px rgba(30,95,142,0.3);
+  }
+  .btn-blue:hover { box-shadow: 0 8px 22px rgba(30,95,142,0.4); }
+
+  /* ── STREAM SELECTION ── */
+  .stream-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-bottom: 24px; }
+  .stream-card {
+    border: 2.5px solid var(--green-light);
+    border-radius: var(--radius);
+    padding: 22px 14px;
+    text-align: center; cursor: pointer;
+    transition: all 0.2s; background: var(--white);
+  }
+  .stream-card:hover { border-color: var(--green); background: var(--green-pale); transform: translateY(-3px); }
+  .stream-card.selected { border-color: var(--green); background: var(--green-pale); box-shadow: 0 0 0 3px rgba(90,158,71,0.2); }
+  .stream-card .icon { font-size: 2.4rem; margin-bottom: 8px; }
+  .stream-card .name { font-family: 'Bungee', cursive; font-size: 0.85rem; color: var(--blue); }
+  .stream-card .desc { font-size: 0.75rem; color: var(--gray); margin-top: 4px; }
+
+  /* ── INTEREST CHIPS ── */
+  .interest-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+  .chip {
+    padding: 8px 16px;
+    border: 2px solid var(--green-light);
+    border-radius: 50px;
+    font-family: 'Nunito', sans-serif; font-size: 0.88rem; font-weight: 600;
+    cursor: pointer; transition: all 0.18s; background: var(--white); color: var(--blue);
+    user-select: none;
+  }
+  .chip:hover { border-color: var(--green); background: var(--green-pale); }
+  .chip.selected { background: var(--green); color: white; border-color: var(--green); }
+
+  /* ── QUIZ ── */
+  .quiz-progress { margin-bottom: 22px; }
+  .quiz-progress-bar {
+    height: 8px; background: var(--green-light);
+    border-radius: 4px; overflow: hidden; margin-top: 6px;
+  }
+  .quiz-progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--green-mid), var(--green));
+    border-radius: 4px; transition: width 0.4s ease;
+  }
+  .quiz-q { font-size: 1.05rem; color: var(--text); font-weight: 600; margin-bottom: 16px; }
+  .quiz-q span { color: var(--green); font-family: 'Bungee', cursive; }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+  .quiz-opt {
+    padding: 13px 18px;
+    border: 2px solid var(--green-light);
+    border-radius: var(--radius-sm);
+    cursor: pointer; font-family: 'Nunito', sans-serif;
+    font-size: 0.95rem; font-weight: 600; color: var(--text);
+    background: var(--white); transition: all 0.18s; text-align: left;
+  }
+  .quiz-opt:hover { border-color: var(--green-mid); background: var(--green-pale); }
+  .quiz-opt.selected { border-color: var(--green); background: var(--green); color: white; }
+  .quiz-opt.selected:hover { background: #4a8a3a; }
+
+  /* ── ANALYZING ── */
+  .analyze-screen { justify-content: center; padding: 60px 24px; text-align: center; }
+  .analyze-emoji { font-size: 5rem; animation: bounce 1s infinite; display: block; margin-bottom: 20px; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-16px)} }
+  .analyze-title { font-size: 2rem; color: var(--blue); margin-bottom: 10px; }
+  .analyze-sub { font-size: 1rem; color: var(--gray); font-style: italic; }
+  .dots span { display: inline-block; width: 10px; height: 10px; background: var(--green); border-radius: 50%; margin: 0 4px; animation: dot 1.4s infinite; }
+  .dots span:nth-child(2) { animation-delay: 0.2s; }
+  .dots span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes dot { 0%,80%,100%{transform:scale(1);opacity:0.5} 40%{transform:scale(1.5);opacity:1} }
+
+  /* ── RESULTS ── */
+  .results-wrap { width: 100%; max-width: 860px; padding: 30px 20px; }
+  .results-header { text-align: center; margin-bottom: 30px; }
+  .results-header h2 { font-size: 2rem; color: var(--blue); }
+  .results-header p { color: var(--gray); margin-top: 8px; font-style: italic; }
+  .course-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(250px,1fr)); gap: 18px; }
+  .course-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 24px 20px;
+    box-shadow: var(--card-shadow);
+    cursor: pointer;
+    border: 2.5px solid transparent;
+    transition: all 0.22s;
+    position: relative; overflow: hidden;
+  }
+  .course-card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 5px;
+    background: linear-gradient(90deg, var(--green), var(--blue));
+  }
+  .course-card:hover { transform: translateY(-5px); border-color: var(--green); box-shadow: 0 10px 30px rgba(90,158,71,0.2); }
+  .course-card .badge {
+    display: inline-block; background: var(--green-pale);
+    color: var(--green); font-family: 'Nunito', sans-serif;
+    font-size: 0.75rem; font-weight: 700; padding: 4px 10px;
+    border-radius: 50px; margin-bottom: 10px;
+  }
+  .course-card h3 { font-size: 1.1rem; color: var(--blue); margin-bottom: 6px; }
+  .course-card .tagline { font-size: 0.88rem; color: var(--gray); font-style: italic; }
+  .course-card .match {
+    margin-top: 14px; font-family: 'Nunito', sans-serif;
+    font-size: 0.8rem; font-weight: 700; color: var(--green);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .match-bar { flex: 1; height: 6px; background: var(--green-light); border-radius: 3px; overflow: hidden; }
+  .match-fill { height: 100%; background: linear-gradient(90deg,var(--green-mid),var(--green)); border-radius: 3px; }
+  .course-card .cta { margin-top: 16px; }
+  .btn-sm {
+    padding: 9px 18px; font-size: 0.82rem; letter-spacing: 0.5px; border-radius: 8px; width: auto;
+  }
+
+  /* ── COURSE DETAIL ── */
+  .detail-wrap { width: 100%; max-width: 820px; padding: 30px 20px 60px; }
+  .back-btn {
+    background: none; border: none; cursor: pointer;
+    font-family: 'Nunito', sans-serif; font-weight: 700;
+    color: var(--green); font-size: 0.95rem; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 6px; padding: 0;
+  }
+  .detail-hero {
+    background: linear-gradient(135deg, var(--blue) 0%, #0d3d60 100%);
+    color: white; border-radius: var(--radius); padding: 36px;
+    margin-bottom: 28px; position: relative; overflow: hidden;
+  }
+  .detail-hero::after {
+    content: attr(data-emoji); position: absolute; right: 30px; top: 50%;
+    transform: translateY(-50%); font-size: 5rem; opacity: 0.15;
+  }
+  .detail-hero .badge2 { background: rgba(255,255,255,0.2); color: white; display: inline-block; padding: 4px 12px; border-radius: 50px; font-family: 'Nunito',sans-serif; font-size: 0.8rem; font-weight: 700; margin-bottom: 10px; }
+  .detail-hero h2 { font-size: 2rem; margin-bottom: 8px; }
+  .detail-hero p { font-size: 0.98rem; opacity: 0.88; font-style: italic; max-width: 520px; }
+  .detail-sections { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media(max-width:600px) { .detail-sections { grid-template-columns: 1fr; } .stream-grid { grid-template-columns: 1fr; } }
+  .detail-sec {
+    background: var(--white); border-radius: var(--radius);
+    padding: 22px 24px; box-shadow: var(--card-shadow);
+  }
+  .detail-sec h3 { font-size: 1rem; color: var(--blue); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .detail-sec ul { list-style: none; }
+  .detail-sec ul li { font-size: 0.9rem; color: var(--text); padding: 6px 0; border-bottom: 1px dashed var(--green-light); display: flex; align-items: flex-start; gap: 8px; }
+  .detail-sec ul li:last-child { border-bottom: none; }
+  .detail-sec ul li .li-dot { color: var(--green); font-size: 1rem; flex-shrink: 0; }
+  .fee-tag { font-family: 'Bungee', cursive; font-size: 1.3rem; color: var(--green); }
+  .job-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 0; border-bottom: 1px dashed var(--green-light);
+  }
+  .job-row:last-child { border-bottom: none; }
+  .job-icon { font-size: 1.5rem; }
+  .job-title { font-family: 'Nunito',sans-serif; font-weight: 700; font-size: 0.92rem; color: var(--blue); }
+  .job-line { font-size: 0.8rem; color: var(--gray); font-style: italic; }
+  .detail-full { grid-column: 1 / -1; }
+  .entr-chip { display: inline-block; background: var(--blue-light); color: var(--blue); padding: 6px 14px; border-radius: 50px; font-family: 'Nunito',sans-serif; font-weight: 700; font-size: 0.82rem; margin: 4px; }
+  .college-row { padding: 8px 0; border-bottom: 1px dashed var(--green-light); }
+  .college-row:last-child { border-bottom: none; }
+  .college-name { font-family: 'Nunito',sans-serif; font-weight: 700; font-size: 0.9rem; color: var(--text); }
+  .college-info { font-size: 0.8rem; color: var(--gray); margin-top: 2px; }
+  .schol-item { background: var(--green-pale); border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; }
+  .schol-item .s-name { font-family: 'Nunito',sans-serif; font-weight: 700; font-size: 0.88rem; color: var(--green); }
+  .schol-item .s-desc { font-size: 0.8rem; color: var(--gray); margin-top: 3px; }
+  .star { color: gold; }
+
+  /* ── NAV STEPS ── */
+  .step-indicator {
+    display: flex; align-items: center; gap: 6px;
+    margin: 20px auto 0; justify-content: center;
+  }
+  .step-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green-light); transition: background 0.2s; }
+  .step-dot.active { background: var(--green); width: 28px; border-radius: 5px; }
+
+  /* ── FOOTER ── */
+  footer { width: 100%; text-align: center; padding: 20px; font-size: 0.82rem; color: var(--gray); margin-top: auto; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--blue); color: white; padding: 12px 28px;
+    border-radius: 50px; font-family: 'Nunito',sans-serif; font-size: 0.9rem;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2); z-index: 9999;
+    animation: slideUp 0.3s ease; display: none;
+  }
+  @keyframes slideUp { from{opacity:0;transform:translate(-50%,20px)} to{opacity:1;transform:translate(-50%,0)} }
+
+  /* ── WELCOME ANIMATION ── */
+  .fade-in { animation: fadeIn 0.5s ease; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+  .welcome-banner {
+    background: linear-gradient(135deg,var(--green),var(--blue));
+    color: white; padding: 12px 24px; border-radius: var(--radius-sm);
+    font-family: 'Nunito',sans-serif; font-size: 0.95rem;
+    margin-bottom: 20px; text-align: center;
+  }
+
+  @media(max-width:520px) {
+    .card { padding: 24px 18px; }
+    .topbar { padding: 10px 16px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ════════════════════════════════════ LOGIN SCREEN ════════════════════════════════════ -->
+<div class="screen active" id="screen-login">
+  <div class="topbar">
+    <img src="https://i.imgur.com/0LNLpgT.png" alt="EduPath Logo" onerror="this.style.display='none'">
+    <span class="topbar-title">Edu<span>Path</span></span>
+  </div>
+  <div class="hero fade-in">
+    <span class="hero-emoji">🎓</span>
+    <h1>Find Your <span>Perfect Path</span></h1>
+    <p>Smart career guidance tailored just for you — let's begin your journey!</p>
+  </div>
+  <div class="card fade-in">
+    <h2>👋 Student Login</h2>
+    <p class="sub">Welcome! Let's get to know you first.</p>
+    <div class="field">
+      <label>Your Name</label>
+      <input type="text" id="inp-name" placeholder="e.g. Priya Sharma" />
+    </div>
+    <div class="field">
+      <label>Email Address</label>
+      <input type="email" id="inp-email" placeholder="student@example.com" />
+    </div>
+    <div class="captcha-box" id="captcha-box" onclick="toggleCaptcha()">
+      <div class="captcha-check" id="captcha-check"></div>
+      <span class="captcha-label">I'm not a robot</span>
+      <span class="captcha-icon">🤖</span>
+    </div>
+    <button class="btn" onclick="doLogin()">Let's Begin My Journey 🚀</button>
+  </div>
+  <footer>© 2025 EduPath – Smart Career Guidance. Made with 💚 for students.</footer>
+</div>
+
+<!-- ════════════════════════════════════ STREAM SCREEN ════════════════════════════════════ -->
+<div class="screen" id="screen-stream">
+  <div class="topbar">
+    <img src="https://i.imgur.com/0LNLpgT.png" alt="EduPath Logo" onerror="this.style.display='none'">
+    <span class="topbar-title">Edu<span>Path</span></span>
+  </div>
+  <div style="width:100%;max-width:600px;padding:30px 20px 0;" class="fade-in">
+    <div class="welcome-banner" id="welcome-msg">🎉 Welcome! Let's find your perfect path.</div>
+    <div class="card" style="max-width:100%">
+      <h2>Choose Your Stream 📚</h2>
+      <p class="sub">Which board/stream are you studying in?</p>
+      <div class="stream-grid">
+        <div class="stream-card" onclick="selectStream('science')" id="stream-science">
+          <div class="icon">🔬</div>
+          <div class="name">Science</div>
+          <div class="desc">Physics, Chemistry, Maths / Bio</div>
+        </div>
+        <div class="stream-card" onclick="selectStream('commerce')" id="stream-commerce">
+          <div class="icon">📊</div>
+          <div class="name">Commerce</div>
+          <div class="desc">Accounts, Business, Economics</div>
+        </div>
+        <div class="stream-card" onclick="selectStream('humanities')" id="stream-humanities">
+          <div class="icon">🎨</div>
+          <div class="name">Humanities</div>
+          <div class="desc">History, Arts, Psychology</div>
+        </div>
+      </div>
+      <button class="btn" onclick="goToInterests()">Next: My Interests ✨</button>
+    </div>
+  </div>
+  <div class="step-indicator">
+    <div class="step-dot active"></div>
+    <div class="step-dot"></div>
+    <div class="step-dot"></div>
+    <div class="step-dot"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════ INTERESTS SCREEN ════════════════════════════════════ -->
+<div class="screen" id="screen-interests">
+  <div class="topbar">
+    <img src="https://i.imgur.com/0LNLpgT.png" alt="EduPath Logo" onerror="this.style.display='none'">
+    <span class="topbar-title">Edu<span>Path</span></span>
+  </div>
+  <div style="width:100%;max-width:600px;padding:30px 20px 0;" class="fade-in">
+    <div class="card" style="max-width:100%">
+      <h2>What Excites You? 💡</h2>
+      <p class="sub">Pick all the things you love — don't hold back!</p>
+      <div class="interest-grid" id="interest-grid"></div>
+      <button class="btn" onclick="goToQuiz()">Take the Quiz 🎯</button>
+    </div>
+  </div>
+  <div class="step-indicator">
+    <div class="step-dot"></div>
+    <div class="step-dot active"></div>
+    <div class="step-dot"></div>
+    <div class="step-dot"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════ QUIZ SCREEN ════════════════════════════════════ -->
+<div class="screen" id="screen-quiz">
+  <div class="topbar">
+    <img src="https://i.imgur.com/0LNLpgT.png" alt="EduPath Logo" onerror="this.style.display='none'">
+    <span class="topbar-title">Edu<span>Path</span></span>
+  </div>
+  <div style="width:100%;max-width:600px;padding:30px 20px 0;" class="fade-in">
+    <div class="card" style="max-width:100%">
+      <div class="quiz-progress">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-family:'Nunito',sans-serif;font-weight:700;font-size:0.85rem;color:var(--blue)">Question <span id="q-num">1</span> of <span id="q-total">4</span></span>
+          <span style="font-family:'Nunito',sans-serif;font-size:0.8rem;color:var(--gray)">Almost there! 🏁</span>
+        </div>
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="q-bar" style="width:25%"></div></div>
+      </div>
+      <p class="quiz-q" id="q-text"></p>
+      <div class="quiz-options" id="q-opts"></div>
+      <button class="btn" id="q-next-btn" onclick="nextQuestion()">Next Question →</button>
+    </div>
+  </div>
+  <div class="step-indicator">
+    <div class="step-dot"></div>
+    <div class="step-dot"></div>
+    <div class="step-dot active"></div>
+    <div class="step-dot"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════ ANALYZING SCREEN ════════════════════════════════════ -->
+<div class="screen analyze-screen" id="screen-analyze">
+  <span class="analyze-emoji">🧠</span>
+  <h2 class="analyze-title bungee">Analyzing Your Profile</h2>
+  <p class="analyze-sub">Crunching the data, matching your stars... ✨</p>
+  <br>
+  <div class="dots"><span></span><span></span><span></span></div>
+</div>
+
+<!-- ════════════════════════════════════ RESULTS SCREEN ════════════════════════════════════ -->
+<div class="screen" id="screen-results">
+  <div class="topbar">
+    <img src="https://i.imgur.com/0LNLpgT.png" alt="EduPath Logo" onerror="this.style.display='none'">
+    <span class="topbar-title">Edu<span>Path</span></span>
+  </div>
+  <div class="results-wrap fade-in">
+    <div class="results-header">
+      <h2>🎉 Your Top Course Matches!</h2>
+      <p id="results-sub">Based on your stream, interests & answers — here are your perfect picks!</p>
+    </div>
+    <div class="course-grid" id="course-grid"></div>
+  </div>
+  <div class="step-indicator">
+    <div class="step-dot"></div>
+    <div class="step-dot"></div>
+    <div class="step-dot"></div>
+    <div class="step-dot active"></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════ COURSE DETAIL SCREEN ════════════════════════════════════ -->
+<div class="screen" id="screen-detail">
+  <div class="topbar">
+    <img src="https://i.imgur.com/0LNLpgT.png" alt="EduPath Logo" onerror="this.style.display='none'">
+    <span class="topbar-title">Edu<span>Path</span></span>
+  </div>
+  <div class="detail-wrap fade-in" id="detail-content"></div>
+</div>
+
+<script>
+// ═══════════════════ STATE ═══════════════════
+const state = {
+  name: '', email: '',
+  stream: '', interests: [],
+  answers: [], currentQ: 0
+};
+
+let captchaChecked = false;
+
+// ═══════════════════ COURSE DATA ═══════════════════
+const COURSES = {
+  // SCIENCE
+  btech: {
+    emoji: '⚙️', badge: 'Science', stream: ['science'],
+    title: 'B.Tech / Engineering',
+    tagline: 'Build the machines that run the world.',
+    desc: 'A 4-year undergraduate program covering various engineering disciplines including CS, Mechanical, Civil, ECE, and more.',
+    duration: '4 years', fees: '₹1–10 Lakhs/year',
+    entranceExams: ['JEE Main', 'JEE Advanced', 'BITSAT', 'VITEEE', 'SRMJEE'],
+    colleges: [
+      { name: 'IIT Bombay', info: 'Rank #1 in India | Fee ~₹2.5L/year' },
+      { name: 'NIT Trichy', info: 'Top NIT | Fee ~₹1.5L/year' },
+      { name: 'VIT Vellore', info: 'Private | Fee ~₹4L/year' },
+      { name: 'BITS Pilani', info: 'Premier Private | Fee ~₹5L/year' },
+    ],
+    scholarships: [
+      { name: 'INSPIRE Scholarship', desc: 'DST scholarship ₹80,000/year for top 1% in board exams' },
+      { name: 'AICTE Pragati', desc: 'For girl students – up to ₹50,000/year' },
+      { name: 'Merit-cum-Means', desc: 'Available at most NITs and IITs for need + merit' },
+    ],
+    jobs: [
+      { icon: '💻', title: 'Software Engineer', line: 'Turn coffee into code that powers apps millions use daily.' },
+      { icon: '🤖', title: 'AI/ML Engineer', line: 'Teach machines to think — and they\'ll never forget you.' },
+      { icon: '🏗️', title: 'Civil Engineer', line: 'Design the bridges, roads, and cities of tomorrow.' },
+      { icon: '⚡', title: 'Electrical Engineer', line: 'Keep the world powered up and lights on.' },
+    ],
+    tags: ['technology', 'problem-solving', 'maths', 'computers']
+  },
+  mbbs: {
+    emoji: '🩺', badge: 'Science', stream: ['science'],
+    title: 'MBBS / Medicine',
+    tagline: 'Heal lives, one patient at a time.',
+    desc: 'A 5.5-year degree to become a medical doctor. Covers anatomy, physiology, pharmacology, surgery, and clinical rotations.',
+    duration: '5.5 years', fees: '₹50K–10L/year (Govt/Pvt)',
+    entranceExams: ['NEET-UG'],
+    colleges: [
+      { name: 'AIIMS New Delhi', info: 'India\'s best medical college | Govt | Low fees' },
+      { name: 'CMC Vellore', info: 'Top private medical college | Fee ~₹3.5L/year' },
+      { name: 'JIPMER Puducherry', info: 'Central Govt Institute | Nominal fees' },
+      { name: 'Maulana Azad Medical', info: 'Govt Delhi | Fee ~₹30K/year' },
+    ],
+    scholarships: [
+      { name: 'NEET Merit Scholarship', desc: 'Central govt scholarship for top NEET scorers' },
+      { name: 'State Minority Scholarships', desc: 'State-specific for eligible students' },
+      { name: 'AIIMS Merit Award', desc: 'Cash awards for top academic performers' },
+    ],
+    jobs: [
+      { icon: '👨‍⚕️', title: 'General Physician', line: 'First line of defence — every patient needs you.' },
+      { icon: '🧬', title: 'Specialist Doctor', line: 'Master a field and become someone\'s lifesaver.' },
+      { icon: '🔬', title: 'Medical Researcher', line: 'Discover cures the world hasn\'t found yet.' },
+      { icon: '🏥', title: 'Hospital Administrator', line: 'Run the show behind the scenes of healthcare.' },
+    ],
+    tags: ['biology', 'helping', 'science', 'medicine']
+  },
+  bsc: {
+    emoji: '🔭', badge: 'Science', stream: ['science'],
+    title: 'B.Sc (Pure Sciences)',
+    tagline: 'Explore the universe with curiosity as your compass.',
+    desc: 'A 3-year degree in Physics, Chemistry, Mathematics, or Biology. Great gateway to research, teaching, and specialized careers.',
+    duration: '3 years', fees: '₹20K–2L/year',
+    entranceExams: ['CUET', 'State University Entrance', 'IISc Entrance (KVPY)'],
+    colleges: [
+      { name: 'St. Stephen\'s College, Delhi', info: 'Premier science college | DU' },
+      { name: 'Presidency University Kolkata', info: 'Historic science institution' },
+      { name: 'IISc Bangalore (BS)', info: 'Research-focused, world-class | Fee ~₹35K/year' },
+      { name: 'NISER Bhubaneswar', info: 'Autonomous govt institute for science' },
+    ],
+    scholarships: [
+      { name: 'KVPY Fellowship', desc: 'Up to ₹1.28L/year for science students' },
+      { name: 'DST-INSPIRE', desc: '₹80,000/year for top science students' },
+      { name: 'CSIR JRF', desc: 'For pursuing research post-graduation' },
+    ],
+    jobs: [
+      { icon: '🔬', title: 'Research Scientist', line: 'Ask the impossible questions and actually find answers.' },
+      { icon: '📡', title: 'Space/Data Scientist', line: 'ISRO, NASA — the sky isn\'t the limit here.' },
+      { icon: '🧑‍🏫', title: 'Educator/Professor', line: 'Inspire the next generation of curious minds.' },
+      { icon: '🏭', title: 'Industrial Chemist', line: 'Create products that shape everyday life.' },
+    ],
+    tags: ['research', 'curiosity', 'nature', 'science']
+  },
+  // COMMERCE
+  bcom: {
+    emoji: '💼', badge: 'Commerce', stream: ['commerce'],
+    title: 'B.Com / CA / CMA',
+    tagline: 'Master the language of money and business.',
+    desc: 'B.Com is a 3-year commerce degree. CA (Chartered Accountancy) and CMA are professional certifications — the most prestigious finance qualifications in India.',
+    duration: '3–5 years', fees: '₹15K–2L/year',
+    entranceExams: ['CUET', 'IPMAT (CA Foundation)', 'CMA Foundation Exam'],
+    colleges: [
+      { name: 'SRCC Delhi', info: 'Top commerce college | DU | Low fees' },
+      { name: 'Christ University Bangalore', info: 'Popular private college | Fee ~₹1.5L/year' },
+      { name: 'ICAI (CA)', info: 'Nationwide | CA Final ~₹22,000 total registration' },
+      { name: 'Loyola College Chennai', info: 'Reputed for commerce programs' },
+    ],
+    scholarships: [
+      { name: 'ICAI Merit Scholarship', desc: 'For top-scoring CA Foundation students' },
+      { name: 'National Merit Scholarship', desc: 'Based on class 12 marks' },
+      { name: 'University Merit Awards', desc: 'Offered by DU, Christ, etc. for toppers' },
+    ],
+    jobs: [
+      { icon: '📈', title: 'Chartered Accountant', line: 'The most respected finance title in India — and it pays like it.' },
+      { icon: '🏦', title: 'Investment Banker', line: 'Deal in crores daily with the sharpest minds in finance.' },
+      { icon: '📊', title: 'Financial Analyst', line: 'Read market trends before they happen.' },
+      { icon: '🧾', title: 'Tax Consultant', line: 'Every business needs someone like you — always.' },
+    ],
+    tags: ['money', 'finance', 'business', 'numbers']
+  },
+  bba: {
+    emoji: '🚀', badge: 'Commerce', stream: ['commerce', 'humanities'],
+    title: 'BBA / MBA (Integrated)',
+    tagline: 'Lead teams, launch ideas, and build empires.',
+    desc: 'A 3-year BBA or 5-year Integrated MBA focuses on management, marketing, HR, and entrepreneurship. Perfect for future business leaders.',
+    duration: '3–5 years', fees: '₹1–8L/year',
+    entranceExams: ['IPMAT', 'DU JAT', 'NMIMS NPAT', 'SET (Symbiosis)', 'CUET'],
+    colleges: [
+      { name: 'IIM Indore (IPM)', info: '5-year integrated MBA | Highly prestigious' },
+      { name: 'NMIMS Mumbai', info: 'Top BBA college | Fee ~₹4L/year' },
+      { name: 'Symbiosis Pune', info: 'Popular management school | Fee ~₹3L/year' },
+      { name: 'Shaheed Sukhdev College, DU', info: 'Govt | Very low fees | BMS program' },
+    ],
+    scholarships: [
+      { name: 'Aditya Birla Scholarship', desc: 'Prestigious scholarship for top management students' },
+      { name: 'IIM IPM Merit Aid', desc: 'Fee waivers for top IPMAT performers' },
+      { name: 'Symbiosis Merit Scholarship', desc: 'Up to 50% fee waiver for high scorers' },
+    ],
+    jobs: [
+      { icon: '🧑‍💼', title: 'Business Manager', line: 'Steer companies towards growth — your vision, their success.' },
+      { icon: '📣', title: 'Marketing Manager', line: 'Make brands unforgettable in the minds of millions.' },
+      { icon: '🌐', title: 'Entrepreneur', line: 'Why work for someone else\'s dream? Build your own.' },
+      { icon: '🤝', title: 'HR Manager', line: 'The backbone of every great company.' },
+    ],
+    tags: ['leadership', 'business', 'communication', 'management']
+  },
+  // HUMANITIES
+  ba_psych: {
+    emoji: '🧠', badge: 'Humanities', stream: ['humanities', 'science'],
+    title: 'BA Psychology / Clinical Psychology',
+    tagline: 'Understand minds, change lives.',
+    desc: 'A 3-year BA in Psychology followed by MA/M.Phil leads to counselling, clinical practice, or research. High demand field post-COVID.',
+    duration: '3–5 years', fees: '₹30K–3L/year',
+    entranceExams: ['CUET', 'Delhi University Entrance', 'Jamia Entrance', 'State University Tests'],
+    colleges: [
+      { name: 'Lady Shri Ram College, Delhi', info: 'Best Psychology college in India (DU)' },
+      { name: 'Christ University Bangalore', info: 'Strong psychology department | Fee ~₹1.5L/year' },
+      { name: 'Fergusson College Pune', info: 'Historic, reputed | Nominal fees' },
+      { name: 'NIMHANS Bangalore (PG)', info: 'For M.Phil/PhD in Clinical Psychology' },
+    ],
+    scholarships: [
+      { name: 'DU Merit Scholarship', desc: 'For students with high board scores' },
+      { name: 'ICSSR Research Fellowship', desc: 'For research in social sciences' },
+      { name: 'State Merit Scholarships', desc: 'Available in most states for humanities students' },
+    ],
+    jobs: [
+      { icon: '🛋️', title: 'Clinical Psychologist', line: 'Be the safe space someone desperately needs.' },
+      { icon: '🧑‍🏫', title: 'School Counsellor', line: 'Guide young minds during their most confusing years.' },
+      { icon: '🏢', title: 'Org. Psychologist', line: 'Make workplaces healthier, happier, and more human.' },
+      { icon: '📚', title: 'Researcher/Academic', line: 'Unlock the mysteries of human behaviour.' },
+    ],
+    tags: ['people', 'helping', 'curiosity', 'communication', 'arts']
+  },
+  law: {
+    emoji: '⚖️', badge: 'Humanities / Any', stream: ['humanities', 'commerce', 'science'],
+    title: 'BA LLB / BBA LLB (Integrated Law)',
+    tagline: 'Fight for justice — or the highest-paying brief.',
+    desc: 'A 5-year integrated law degree. Covers constitutional law, corporate law, criminal law, and more. One of India\'s most prestigious professions.',
+    duration: '5 years', fees: '₹50K–5L/year',
+    entranceExams: ['CLAT', 'AILET', 'LSAT India', 'SLAT'],
+    colleges: [
+      { name: 'NLSIU Bangalore', info: 'Rank #1 NLU | Very competitive CLAT' },
+      { name: 'NLU Delhi', info: 'Top NLU | AILET entrance | Low fees' },
+      { name: 'Symbiosis Law School', info: 'Top private law college | Fee ~₹2.5L/year' },
+      { name: 'Faculty of Law, DU', info: 'Affordable govt law school in Delhi' },
+    ],
+    scholarships: [
+      { name: 'CLAT Merit Scholarship', desc: 'Bar Council of India scholarships for top rankers' },
+      { name: 'NLU Fee Concessions', desc: 'Income-based waiver at all NLUs' },
+      { name: 'Legal Aid Fellowships', desc: 'For students pursuing public interest law' },
+    ],
+    jobs: [
+      { icon: '👨‍⚖️', title: 'Advocate / Lawyer', line: 'Argue your case — and win.' },
+      { icon: '🏦', title: 'Corporate Lawyer', line: 'Where law meets business — with premium pay.' },
+      { icon: '🗃️', title: 'Civil Services (IAS/IPS)', line: 'Law degree is a power move for UPSC.' },
+      { icon: '🌍', title: 'International Law Expert', line: 'Shape treaties and policies on the world stage.' },
+    ],
+    tags: ['justice', 'communication', 'reading', 'leadership', 'debate']
+  },
+  design: {
+    emoji: '🎨', badge: 'Any Stream', stream: ['humanities', 'science', 'commerce'],
+    title: 'B.Des / Fashion / Interior Design',
+    tagline: 'Create the aesthetics the world lives in.',
+    desc: 'A 4-year design degree from NID, NIFT, or other premier institutes. Covers UX, product design, fashion, communication, or space design.',
+    duration: '4 years', fees: '₹1–8L/year',
+    entranceExams: ['NIFT Entrance', 'NID DAT', 'UCEED (IIT Design)', 'CEED (PG)'],
+    colleges: [
+      { name: 'NID Ahmedabad', info: 'India\'s top design school | Very competitive' },
+      { name: 'NIFT Delhi', info: 'Fashion & design | Fee ~₹2L/year' },
+      { name: 'IIT Bombay (IDC)', info: 'Industrial design | IIT pedigree' },
+      { name: 'Srishti Institute Bangalore', info: 'Multidisciplinary design school' },
+    ],
+    scholarships: [
+      { name: 'NIFT Merit Scholarship', desc: 'Scholarship + stipend for top NIFT students' },
+      { name: 'NID Director\'s Award', desc: 'For outstanding design students' },
+      { name: 'DBT Scholarship', desc: 'For students pursuing design research' },
+    ],
+    jobs: [
+      { icon: '🖥️', title: 'UX/UI Designer', line: 'Make apps so beautiful users can\'t stop scrolling.' },
+      { icon: '👗', title: 'Fashion Designer', line: 'Dress the world in your imagination.' },
+      { icon: '🛋️', title: 'Interior Designer', line: 'Transform empty spaces into living stories.' },
+      { icon: '🎮', title: 'Game Designer', line: 'Build entire worlds people want to live in.' },
+    ],
+    tags: ['creativity', 'arts', 'design', 'drawing', 'technology']
+  }
+};
+
+// ═══════════════════ INTERESTS BY STREAM ═══════════════════
+const INTERESTS_MAP = {
+  science: ['🔬 Science & Research','💻 Computers & Coding','🩺 Medicine & Health','🔭 Space & Physics','⚙️ Engineering','🌿 Environment','🧮 Mathematics','🤖 Robots & AI','🎨 Creative Arts'],
+  commerce: ['📈 Finance & Stock Markets','🏢 Business & Management','📣 Marketing & Branding','💰 Accounting & Taxation','🌐 Entrepreneurship','📦 Supply Chain','🤝 HR & People','📱 Digital Marketing','⚖️ Law & Compliance'],
+  humanities: ['📖 Literature & Writing','🎭 Drama & Theatre','🧠 Psychology & Mind','⚖️ Law & Justice','🌍 Geography & Culture','📸 Photography & Film','🎨 Art & Design','🏛️ History & Politics','🎵 Music & Performing Arts']
+};
+
+// ═══════════════════ QUIZ QUESTIONS ═══════════════════
+const QUIZ_QUESTIONS = [
+  {
+    q: '🤔 When you face a big challenge, what\'s your first instinct?',
+    opts: ['Break it down logically step by step','Talk to people & get different opinions','Try creative or new approaches','Research thoroughly before acting'],
+    tags: [['maths','engineering'],['communication','leadership','people'],['creativity','arts','design'],['research','science','curiosity']]
+  },
+  {
+    q: '🌟 Which superpower would you LOVE to have?',
+    opts: ['Super intelligence – solve any equation instantly','Healing touch – cure any disease','Mind reading – understand anyone','Persuasion – convince anyone of anything'],
+    tags: [['maths','computers','technology'],['medicine','biology','helping'],['psychology','people','curiosity'],['leadership','communication','law']]
+  },
+  {
+    q: '💼 Your ideal work setup is...?',
+    opts: ['Behind a computer solving complex problems','In a hospital or lab helping people','At a desk analyzing numbers and reports','Out there meeting people & closing deals'],
+    tags: [['computers','engineering','technology'],['medicine','biology','science'],['finance','numbers','accounting'],['business','marketing','communication']]
+  },
+  {
+    q: '📚 Your friends call you the...?',
+    opts: ['Tech wizard – you fix everyone\'s gadgets','The therapist – great listener & advisor','The boss – always leading the group','The artist – incredibly creative & expressive'],
+    tags: [['technology','computers','coding'],['psychology','helping','people'],['leadership','management','business'],['creativity','design','arts']]
+  }
+];
+
+// ═══════════════════ LOGIC ═══════════════════
+function toggleCaptcha() {
+  captchaChecked = !captchaChecked;
+  const el = document.getElementById('captcha-check');
+  el.textContent = captchaChecked ? '✓' : '';
+  el.classList.toggle('checked', captchaChecked);
+}
+
+function doLogin() {
+  const name = document.getElementById('inp-name').value.trim();
+  const email = document.getElementById('inp-email').value.trim();
+  if (!name) { showToast('Please enter your name 😊'); return; }
+  if (!email || !email.includes('@')) { showToast('Please enter a valid email 📧'); return; }
+  if (!captchaChecked) { showToast('Please confirm you\'re not a robot 🤖'); return; }
+  state.name = name;
+  state.email = email;
+  document.getElementById('welcome-msg').textContent = `🎉 Hey ${name}! Let's find your dream career path!`;
+  showScreen('screen-stream');
+}
+
+function selectStream(s) {
+  state.stream = s;
+  document.querySelectorAll('.stream-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('stream-' + s).classList.add('selected');
+}
+
+function goToInterests() {
+  if (!state.stream) { showToast('Please select your stream first! 📚'); return; }
+  buildInterests();
+  showScreen('screen-interests');
+}
+
+function buildInterests() {
+  const grid = document.getElementById('interest-grid');
+  grid.innerHTML = '';
+  const interests = INTERESTS_MAP[state.stream] || INTERESTS_MAP.science;
+  interests.forEach(i => {
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.textContent = i;
+    chip.onclick = () => {
+      chip.classList.toggle('selected');
+      const idx = state.interests.indexOf(i);
+      if (idx > -1) state.interests.splice(idx, 1);
+      else state.interests.push(i);
+    };
+    grid.appendChild(chip);
+  });
+}
+
+function goToQuiz() {
+  if (state.interests.length === 0) { showToast('Pick at least one interest! 💡'); return; }
+  state.answers = [];
+  state.currentQ = 0;
+  renderQuestion();
+  showScreen('screen-quiz');
+}
+
+function renderQuestion() {
+  const q = QUIZ_QUESTIONS[state.currentQ];
+  document.getElementById('q-num').textContent = state.currentQ + 1;
+  document.getElementById('q-total').textContent = QUIZ_QUESTIONS.length;
+  document.getElementById('q-bar').style.width = ((state.currentQ + 1) / QUIZ_QUESTIONS.length * 100) + '%';
+  document.getElementById('q-text').innerHTML = `<span>Q${state.currentQ + 1}.</span> ${q.q}`;
+  const opts = document.getElementById('q-opts');
+  opts.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = o;
+    btn.onclick = () => {
+      opts.querySelectorAll('.quiz-opt').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      state.answers[state.currentQ] = i;
+    };
+    opts.appendChild(btn);
+  });
+  const nextBtn = document.getElementById('q-next-btn');
+  nextBtn.textContent = state.currentQ === QUIZ_QUESTIONS.length - 1 ? 'Analyze My Profile 🧠' : 'Next Question →';
+}
+
+function nextQuestion() {
+  if (state.answers[state.currentQ] === undefined) { showToast('Please pick an answer first! 🎯'); return; }
+  if (state.currentQ < QUIZ_QUESTIONS.length - 1) {
+    state.currentQ++;
+    renderQuestion();
+  } else {
+    showScreen('screen-analyze');
+    setTimeout(analyzeAndShowResults, 2800);
+  }
+}
+
+function analyzeAndShowResults() {
+  // Collect tags from answers
+  const scoreTags = {};
+  state.answers.forEach((ansIdx, qIdx) => {
+    const tags = QUIZ_QUESTIONS[qIdx].tags[ansIdx] || [];
+    tags.forEach(t => { scoreTags[t] = (scoreTags[t] || 0) + 3; });
+  });
+  state.interests.forEach(i => {
+    const lower = i.toLowerCase();
+    Object.keys(scoreTags).forEach(t => { if (lower.includes(t)) scoreTags[t] = (scoreTags[t] || 0) + 2; });
+    // generic tag boost
+    ['technology','computers','medicine','finance','law','design','research','business','psychology','arts','leadership','creativity'].forEach(t => {
+      if (lower.includes(t)) scoreTags[t] = (scoreTags[t] || 0) + 2;
+    });
+  });
+
+  // Score courses
+  const scored = Object.entries(COURSES).map(([id, c]) => {
+    let score = 0;
+    if (c.stream.includes(state.stream)) score += 20;
+    c.tags.forEach(t => { score += (scoreTags[t] || 0); });
+    return { id, score, ...c };
+  });
+  scored.sort((a, b) => b.score - a.score);
+  const topCourses = scored.slice(0, 5);
+
+  // Render
+  const grid = document.getElementById('course-grid');
+  grid.innerHTML = '';
+  document.getElementById('results-sub').textContent = `Hey ${state.name}! Based on your ${state.stream} stream, interests & quiz answers — here are your perfect picks! 🎯`;
+
+  topCourses.forEach((c, i) => {
+    const matchPct = Math.min(98, Math.round(60 + (c.score * 2)));
+    const card = document.createElement('div');
+    card.className = 'course-card';
+    card.innerHTML = `
+      <div class="badge">${c.badge}</div>
+      <h3>${c.emoji} ${c.title}</h3>
+      <p class="tagline">${c.tagline}</p>
+      <div class="match">
+        <span>${matchPct}% Match</span>
+        <div class="match-bar"><div class="match-fill" style="width:${matchPct}%"></div></div>
+      </div>
+      <div class="cta" style="margin-top:14px">
+        <button class="btn btn-sm" onclick="showDetail('${c.id}')">Explore Course →</button>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+  showScreen('screen-results');
+}
+
+function showDetail(id) {
+  const c = COURSES[id];
+  const container = document.getElementById('detail-content');
+  const jobsHTML = c.jobs.map(j => `
+    <div class="job-row">
+      <span class="job-icon">${j.icon}</span>
+      <div><div class="job-title">${j.title}</div><div class="job-line">${j.line}</div></div>
+    </div>
+  `).join('');
+  const entrHTML = c.entranceExams.map(e => `<span class="entr-chip">${e}</span>`).join('');
+  const collegeHTML = c.colleges.map(col => `
+    <div class="college-row">
+      <div class="college-name">🏛️ ${col.name}</div>
+      <div class="college-info">${col.info}</div>
+    </div>
+  `).join('');
+  const scholHTML = c.scholarships.map(s => `
+    <div class="schol-item">
+      <div class="s-name">🏅 ${s.name}</div>
+      <div class="s-desc">${s.desc}</div>
+    </div>
+  `).join('');
+
+  container.innerHTML = `
+    <button class="back-btn" onclick="showScreen('screen-results')">← Back to Results</button>
+    <div class="detail-hero" data-emoji="${c.emoji}">
+      <div class="badge2">${c.badge}</div>
+      <h2>${c.emoji} ${c.title}</h2>
+      <p>${c.desc}</p>
+      <div style="margin-top:16px;display:flex;gap:24px;flex-wrap:wrap">
+        <span style="font-family:'Nunito',sans-serif;font-size:0.88rem;opacity:0.9">⏱️ Duration: <strong>${c.duration}</strong></span>
+        <span style="font-family:'Nunito',sans-serif;font-size:0.88rem;opacity:0.9">💸 Fees: <strong>${c.fees}</strong></span>
+      </div>
+    </div>
+    <div class="detail-sections">
+      <div class="detail-sec">
+        <h3>📝 Entrance Exams</h3>
+        <div>${entrHTML}</div>
+      </div>
+      <div class="detail-sec">
+        <h3>💸 Fee Range</h3>
+        <div class="fee-tag">${c.fees}</div>
+        <p style="font-size:0.82rem;color:var(--gray);margin-top:8px">Varies by college type (Govt / Private / Deemed). Scholarships can bring it much lower!</p>
+      </div>
+      <div class="detail-sec detail-full">
+        <h3>🏛️ Top Colleges</h3>
+        ${collegeHTML}
+      </div>
+      <div class="detail-sec detail-full">
+        <h3>🏅 Scholarships Available</h3>
+        ${scholHTML}
+      </div>
+      <div class="detail-sec detail-full">
+        <h3>💼 Future Career Paths</h3>
+        ${jobsHTML}
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:28px">
+      <button class="btn btn-outline btn-sm" style="width:auto;padding:12px 28px" onclick="showScreen('screen-results')">← See Other Courses</button>
+    </div>
+  `;
+  showScreen('screen-detail');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 2800);
+}
+</script>
+</body>
+</html>
